@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leikir Gróttu – fótbolti</title>
+<meta name="description" content="Leikir, úrslit, staða og leikskýrslur allra flokka Gróttu í fótbolta, frá meistaraflokki til 5. flokks. Gögn af ksi.is.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: félagsvefur, skýr og hlýr, fyrir foreldra og stuðningsfólk
+   IDEA: leikjadagskrá félagsins – eins og tafla á vegg í Vivaldihöllinni
+   PICTURE: næstu leikir eftir dögum, með flokkamerkjum í litum Gróttu
+   COLOUR and TYPE: Gróttublár #0033A0, gulur #F7DD16, dökkblár #000D89; Roboto Slab + Roboto
+   LAYOUT: blár haus með merki og flokkavali, svo dagskrá, úrslit, staða, meldingar */
+:root{color-scheme:light dark;--blue:#0033A0;--navy:#000D89;--yellow:#F7DD16;--bg:light-dark(#f3f5fa,#070d24);--card:light-dark(#fff,#0f1838);--ink:light-dark(#0b1330,#eef1fa);--mute:light-dark(#5a6482,#a3aed0);--line:light-dark(#e0e5f0,#24305a);--link:light-dark(#0033A0,#9db6ff);--win:#14915c;--draw:#a07a00;--loss:#c8323a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Roboto Slab",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;cursor:pointer;color:inherit}a{color:var(--link)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding-bottom:20px;border-bottom:6px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:64px;height:64px;object-fit:contain;flex:none}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:4px 0 0;color:#d6e0ff}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:flex-start}
+.dd{position:relative}
+.ddb{min-height:46px;padding:8px 16px;border-radius:24px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.ddb[aria-expanded=true],.ddb.on{background:#fff;color:var(--blue);border-color:#fff}
+.ddb .n{background:var(--yellow);color:var(--navy);border-radius:10px;padding:0 7px;font-size:13px}
+.panel{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(280px,86vw);background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 18px 40px rgba(0,10,60,.3);padding:8px}
+.panel label{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 10px;border-radius:8px;cursor:pointer;font-weight:500}
+.panel label:hover{background:light-dark(#eef2fc,#18244d)}
+.panel input{width:20px;height:20px;accent-color:var(--blue)}
+.panel .acts{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:8px 6px 2px}
+.panel .acts button{border:0;background:none;color:var(--link);font-weight:600;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:16px;padding:4px 6px 4px 12px;font-size:14px}
+.chip button{border:0;background:rgba(255,255,255,.2);border-radius:50%;width:24px;height:24px;line-height:1;color:#fff}
+.hint{font-size:14px;color:#d6e0ff;margin-top:12px}
+.status{font-size:13px;color:#c4d1ff;margin-top:6px}
+</style>
+<header class="band"><div class="wrap">
+  <div class="brand"><img src="logo.png" alt="Merki Gróttu" onerror="this.remove()"><div><h1>Leikir Gróttu</h1><p>Fótbolti · meistaraflokkur til 5. flokks</p></div></div>
+  <div class="filters">
+    <div class="dd"><button class="ddb" id="b-kk" aria-expanded="false" aria-controls="p-kk">Karlar <span class="n" hidden></span> ▾</button><div class="panel" id="p-kk" hidden></div></div>
+    <div class="dd"><button class="ddb" id="b-kvk" aria-expanded="false" aria-controls="p-kvk">Konur <span class="n" hidden></span> ▾</button><div class="panel" id="p-kvk" hidden></div></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="hint" id="hint">Veldu flokka til að fylgjast með. Valið geymist í vafranum, og slóðin á síðuna með valinu má setja í bókamerki eða senda öðrum.</div>
+  <div class="status" id="status">Hleð gögnum…</div>
+</div></header>
+
+<style>
+h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:14px;color:light-dark(var(--navy),#fff)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:clamp(24px,3vw,44px)}
+.day{font-family:"Roboto Slab",serif;font-weight:600;font-size:17px;margin:18px 0 8px;color:var(--mute)}
+.day:first-child{margin-top:0}
+.list{display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;width:100%}
+button.row:hover{border-color:var(--blue)}
+.time{font-family:"Roboto Slab",serif;font-weight:800;font-size:19px;white-space:nowrap}
+.row.res{grid-template-columns:72px minmax(0,1fr) auto}.row.res .time{font-size:15px}
+.time small{display:block;font:500 12px Roboto,sans-serif;color:var(--mute)}
+.teams{font-weight:500}.teams b{font-weight:700;color:light-dark(var(--blue),#9db6ff)}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.tag.kk{background:var(--blue);color:#fff}.tag.kvk{background:var(--yellow);color:var(--navy)}
+.score{font-family:"Roboto Slab",serif;font-weight:800;font-size:20px;color:#fff;border-radius:8px;padding:2px 10px;white-space:nowrap}
+.W{background:var(--win)}.D{background:var(--draw)}.L{background:var(--loss)}.N{background:var(--mute)}
+.rep{font-size:12px;font-weight:700;color:var(--link);white-space:nowrap}
+.more{margin-top:10px;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600}
+.empty{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px}
+</style>
+<section class="band"><div class="wrap cols">
+  <div><h2>Næstu leikir</h2><div id="upcoming"></div><button class="more" id="moreUp" hidden>Sýna fleiri leiki</button></div>
+  <div><h2>Úrslit</h2><div id="results"></div><button class="more" id="moreRes" hidden>Sýna fleiri úrslit</button></div>
+</div></section>
+
+<style>
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.tbl h3{font-size:18px;margin-bottom:8px}.tbl h3 .tag{vertical-align:2px;margin-right:6px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:500}th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+tr.me td{background:light-dark(#fff6c2,#2c2a10);font-weight:700}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.hs{display:none}table{font-size:13px}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>Staða</h2><div class="tables" id="tables"></div></div></section>
+
+<style>
+.notif{display:grid;gap:10px;max-width:760px}
+.nt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.nt code{font-size:14px;overflow-wrap:anywhere;color:var(--mute)}
+.btn{min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>Meldingar í símann</h2>
+  <div class="notif">
+    <p class="note">Sæktu ókeypis appið <b>ntfy</b> (App Store eða Google Play), ýttu á <b>+</b> og skráðu þig á rás flokksins. Þá kemur melding að morgni leikdags og þegar úrslit liggja fyrir.</p>
+    <div id="topics"></div>
+  </div></div></section>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(920px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,8,40,.6)}
+.dh{position:sticky;top:0;z-index:1;background:var(--blue);color:#fff;padding:18px 56px 18px 20px;display:grid;gap:6px;border-bottom:4px solid var(--yellow)}
+.dh .x{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;border:0;background:transparent;color:#fff;font-size:28px}
+.dh h2{color:#fff;margin:0;font-size:clamp(20px,3vw,28px)}
+.db{padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.db h4{margin:12px 0 6px;font:700 14px Roboto,sans-serif;color:var(--mute)}
+.pl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;padding:5px 6px;border-radius:6px;align-items:center}
+.pl:nth-child(even){background:light-dark(#f5f7fc,#131e44)}
+.evs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.ev{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;white-space:nowrap}
+.ic{width:16px;height:16px;flex:none}.og{color:var(--loss)}
+.sub{font-size:12px;font-weight:700;color:#fff;padding:2px 6px;border-radius:4px;white-space:nowrap;line-height:1.3}
+.sub.in{background:#1a7941}.sub.out{background:#c8323a}
+.card{display:inline-block;width:10px;height:14px;border-radius:2px;margin-right:2px}.card.y{background:#fac83c}.card.r{background:#dd3636}
+.legend,.ext{grid-column:1/-1}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--mute)}
+.goals{grid-column:1/-1;font-size:15px}
+</style>
+<dialog id="dlg"><div class="dh" id="dh"></div><div class="db" id="dbody"></div></dialog>
+
+<footer class="band note" style="padding-top:0"><div class="wrap">Gögn af <a href="https://www.ksi.is/" target="_blank" rel="noopener">ksi.is</a>, athuguð á 20 mínútna fresti kl. 7–23. Leikskýrslur með nöfnum leikmanna eru aðeins birtar fyrir meistaraflokk, 2. og 3. flokk.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['sunnudagur','mánudagur','þriðjudagur','miðvikudagur','fimmtudagur','föstudagur','laugardagur'],DS=['sun','mán','þri','mið','fim','fös','lau'];
+const MON=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+const pd=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):NaN};
+const ud=t=>new Date(t);const hm=s=>String(s).slice(11,16);
+const dayLabel=t=>{const d=ud(t);return `${DAYS[d.getUTCDay()][0].toUpperCase()+DAYS[d.getUTCDay()].slice(1)} ${d.getUTCDate()}. ${MON[d.getUTCMonth()]}`};
+const short=t=>{const d=ud(t);return `${DS[d.getUTCDay()]} ${d.getUTCDate()}. ${MON[d.getUTCMonth()].slice(0,3)}`};
+const NOW=()=>{const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes())}; // íslenskur tími = UTC
+const FL={mfl:'Meistaraflokkur',2:'2. flokkur',3:'3. flokkur',4:'4. flokkur',5:'5. flokkur'};
+const FLS={mfl:'Mfl.',2:'2. fl.',3:'3. fl.',4:'4. fl.',5:'5. fl.'};
+const ORDER=['mfl','2','3','4','5'];
+const OURS=/Gr[óo]tta/i;
+const gLabel=g=>{const[k,f]=g.split('-');return `${FL[f]||f} ${k==='kvk'?'kvenna':'karla'}`};
+const gShort=g=>{const[k,f]=g.split('-');return `${FLS[f]||f} ${k==='kvk'?'kvk':'kk'}`};
+let D={matches:{},comps:{},standings:{}},sel=[],showUp=12,showRes=10;
+
+// ---- val
+function readSel(){const h=decodeURIComponent(location.hash.slice(1));if(/^(kk|kvk)-/.test(h))return h.split(',').filter(Boolean);try{return JSON.parse(localStorage.getItem('gl-sel'))||[]}catch(e){return[]}}
+function saveSel(){try{localStorage.setItem('gl-sel',JSON.stringify(sel))}catch(e){}const h=sel.join(',');if(decodeURIComponent(location.hash.slice(1))!==h)history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}
+sel=readSel();
+const groupsOf=k=>ORDER.map(f=>`${k}-${f}`).filter(g=>Object.values(D.matches).some(m=>m.group===g));
+function panels(){for(const k of['kk','kvk']){const gs=groupsOf(k);const p=$('#p-'+k);
+  p.innerHTML=gs.map(g=>`<label><input type="checkbox" value="${g}" ${sel.includes(g)?'checked':''}>${esc(FL[g.split('-')[1]])}</label>`).join('')+`<div class="acts"><button data-all="${k}">Velja alla</button><button data-none="${k}">Hreinsa</button></div>`;
+  const n=sel.filter(g=>g.startsWith(k+'-')).length,b=$('#b-'+k);b.querySelector('.n').hidden=!n;b.querySelector('.n').textContent=n;b.classList.toggle('on',!!n)}
+ $('#chips').innerHTML=sel.map(g=>`<span class="chip">${esc(gLabel(g))}<button aria-label="Fjarlægja ${esc(gLabel(g))}" data-rm="${g}">×</button></span>`).join('');
+ $('#hint').hidden=sel.length>0}
+function toggle(k,open){const b=$('#b-'+k),p=$('#p-'+k);const o=open??p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);if(o)toggle(k==='kk'?'kvk':'kk',false)}
+for(const k of['kk','kvk']){$('#b-'+k).addEventListener('click',e=>{e.stopPropagation();toggle(k)});
+ $('#p-'+k).addEventListener('click',e=>e.stopPropagation());
+ $('#p-'+k).addEventListener('change',e=>{const v=e.target.value;sel=e.target.checked?[...new Set([...sel,v])]:sel.filter(x=>x!==v);sort();saveSel();render(false)});
+ $('#p-'+k).addEventListener('click',e=>{const a=e.target.dataset.all,n=e.target.dataset.none;if(a)sel=[...new Set([...sel,...groupsOf(a)])];else if(n)sel=sel.filter(g=>!g.startsWith(n+'-'));else return;sort();saveSel();render(false)})}
+document.addEventListener('click',()=>{toggle('kk',false);toggle('kvk',false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle('kk',false);toggle('kvk',false)}});
+$('#chips').addEventListener('click',e=>{const g=e.target.dataset.rm;if(!g)return;sel=sel.filter(x=>x!==g);saveSel();render()});
+window.addEventListener('hashchange',()=>{sel=readSel();render()});
+const sort=()=>sel.sort((a,b)=>(a.split('-')[0]===b.split('-')[0]?0:a.startsWith('kk')?-1:1)||ORDER.indexOf(a.split('-')[1])-ORDER.indexOf(b.split('-')[1]));
+
+// ---- leikir
+const vis=()=>Object.values(D.matches).filter(m=>!sel.length||sel.includes(m.group));
+const comp=m=>D.comps[m.compId]||{};
+const usSide=m=>OURS.test(m.home.name)?'home':'away';
+function res(m){const s=String(m.score||'').match(/(\d+)\D+(\d+)/);if(!s)return'N';const h=+s[1],a=+s[2],u=usSide(m)==='home'?h:a,t=usSide(m)==='home'?a:h;return u>t?'W':u<t?'L':'D'}
+const tn=(m,s)=>OURS.test(m[s].name)?`<b>${esc(m[s].name)}</b>`:esc(m[s].name);
+function row(m,played){const c=comp(m),[k]=m.group.split('-');
+ const inner=`<div class="time">${played?esc(short(pd(m.when))):esc(hm(m.when))}<small>${played?esc(ud(pd(m.when)).getUTCFullYear()):''}</small></div>
+ <div><div class="teams">${tn(m,'home')} – ${tn(m,'away')}</div><div class="meta"><span class="tag ${k}">${esc(gShort(m.group))}${c.lid?' '+esc(c.lid)+'-lið':''}</span><span>${esc(m.venue||'')}</span><span>${esc(c.name||'')}</span></div></div>
+ ${played?`<span class="score ${res(m)}">${esc(m.score)}</span>`:(m.report?'<span class="rep">Byrjunarlið</span>':'<span></span>')}`;
+ const cl=played?'row res':'row';
+ return m.report?`<button class="${cl}" data-open="${esc(m.key)}">${inner}</button>`:`<div class="${cl}">${inner}</div>`}
+function lists(){const now=NOW(),v=vis();
+ const up=v.filter(m=>!m.score&&pd(m.when)>now-3*36e5).sort((a,b)=>pd(a.when)-pd(b.when));
+ const done=v.filter(m=>m.score).sort((a,b)=>pd(b.when)-pd(a.when));
+ let html='',last='';for(const m of up.slice(0,showUp)){const d=m.when.slice(0,10);if(d!==last){html+=`${last?'</div>':''}<div class="day">${esc(dayLabel(pd(m.when)))}</div><div class="list">`;last=d}html+=row(m,false)}
+ $('#upcoming').innerHTML=up.length?html+'</div>':'<div class="empty">Engir leikir á dagskrá hjá völdum flokkum.</div>';
+ $('#moreUp').hidden=up.length<=showUp;
+ $('#results').innerHTML=done.length?`<div class="list">${done.slice(0,showRes).map(m=>row(m,true)).join('')}</div>`:'<div class="empty">Engin úrslit enn.</div>';
+ $('#moreRes').hidden=done.length<=showRes}
+$('#moreUp').addEventListener('click',()=>{showUp+=20;lists()});$('#moreRes').addEventListener('click',()=>{showRes+=20;lists()});
+
+// ---- staða: mót sem eru í gangi eða nýlokið, raðað eftir flokkum
+function tables(){const now=NOW(),byComp={};
+ for(const m of vis()){const t=pd(m.when);(byComp[m.compId]??={g:m.group,last:0,first:Infinity});byComp[m.compId].last=Math.max(byComp[m.compId].last,t)}
+ const ids=Object.entries(byComp).filter(([id,x])=>D.standings[id]&&now-x.last<120*864e5).sort((a,b)=>{const[ka,fa]=a[1].g.split('-'),[kb,fb]=b[1].g.split('-');return(ka===kb?0:ka==='kk'?-1:1)||ORDER.indexOf(fa)-ORDER.indexOf(fb)||(D.comps[a[0]]?.name||'').localeCompare(D.comps[b[0]]?.name||'')});
+ $('#tables').innerHTML=ids.map(([id,x])=>{const st=D.standings[id],c=D.comps[id]||{},[k]=x.g.split('-');
+  return `<div class="tbl"><h3><span class="tag ${k}">${esc(gShort(x.g))}</span>${esc(c.name||'')}</h3><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hs">U</th><th class="hs">J</th><th class="hs">T</th><th>Mörk</th><th>Stig</th></tr></thead><tbody>${st.rows.map(r=>{const c=r.c,pos=(c[0].match(/^\d+/)||[''])[0],nm=c[0].replace(/^\d+\s*/,'');
+   return `<tr class="${OURS.test(nm)?'me':''}"><td>${esc(pos)}</td><td>${esc(nm)}</td><td>${esc(c[1])}</td><td class="hs">${esc(c[2])}</td><td class="hs">${esc(c[3])}</td><td class="hs">${esc(c[4])}</td><td>${esc(c[5])}</td><td><b>${esc(c[7])}</b></td></tr>`}).join('')}</tbody></table></div></div>`}).join('')||'<div class="empty">Engar stöðutöflur fyrir valda flokka.</div>'}
+
+// ---- meldingar
+function topics(){const pre=D.ntfyPrefix||'';const gs=(sel.length?sel:[...groupsOf('kk'),...groupsOf('kvk')]);
+ $('#topics').innerHTML=pre?gs.map(g=>{const t=`${pre}-${g}`;return `<div class="nt"><div><b>${esc(gLabel(g))}</b><br><code>${esc(t)}</code></div><div><button class="btn" data-copy="${esc(t)}">Afrita</button></div></div>`}).join(''):'<div class="empty">Meldingar eru ekki virkar.</div>'}
+$('#topics').addEventListener('click',async e=>{const t=e.target.dataset.copy;if(!t)return;try{await navigator.clipboard.writeText(t);e.target.textContent='Afritað'}catch(err){e.target.textContent=t}setTimeout(()=>e.target.textContent='Afrita',2000)});
+
+// ---- leikskýrsla
+const ICON={ball:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.8" fill="#fff" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.2l2.6 1.9-1 3H6.4l-1-3z" fill="#111"/><path d="M8 5.2V1.4M10.6 7.1l3.4-1.1M9.6 10.1l2.1 2.9M6.4 10.1l-2.1 2.9M5.4 7.1L2 6" stroke="#111" stroke-width="1"/></svg>',
+ boot:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 11.6V5.8c0-.6.4-1 1-1h3.3l1 2.4c.3.6.9 1 1.6 1.1l4.1.6c1 .2 1.8 1 1.8 2.1v.6z" fill="currentColor"/><path d="M1.5 12.9h13.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4 13v1.6M7.2 13v1.6M10.4 13v1.6M13.4 13v1.6" stroke="currentColor" stroke-width="1.2"/></svg>'};
+function evHTML(s){if(!s)return'';return String(s).split(',').map(x=>{const mm=x.match(/^([a-z]+)(.*)$/);if(!mm)return'';const k=mm[1],mi=mm[2]&&mm[2]!=='0'?esc(mm[2])+'´':'';
+ switch(k){case'g':return`<span class="ev" title="Mark">${ICON.ball}${mi}</span>`;case'p':return`<span class="ev" title="Mark úr víti">${ICON.ball}${mi} v</span>`;case'og':return`<span class="ev og" title="Sjálfsmark">${ICON.ball}${mi} sm</span>`;
+ case'a':return`<span class="ev" title="Stoðsending">${ICON.boot}${mi}</span>`;case'in':return`<span class="sub in" title="Kom inn á">▲ ${mi}</span>`;case'out':return`<span class="sub out" title="Fór út af">▼ ${mi}</span>`;
+ case'y':return`<span class="ev" title="Gult spjald"><i class="card y"></i>${mi}</span>`;case'r':return`<span class="ev" title="Rautt spjald"><i class="card r"></i>${mi}</span>`;case'yr':return`<span class="ev" title="Annað gula – rautt"><i class="card y"></i><i class="card r"></i>${mi}</span>`;default:return''}}).join('')}
+function openReport(key){const m=D.matches[key];if(!m||!m.report)return;const c=comp(m),t=pd(m.when);
+ const list=a=>(a||[]).map(p=>`<div class="pl"><span>${esc(p[0])}</span><span>${esc(p[1])}</span><span class="evs">${evHTML(p[3])}</span></div>`).join('')||'<div class="note">Ekki skráð</div>';
+ const side=s=>`<div><h3 style="font-size:22px">${tn(m,s)}</h3><h4>Byrjunarlið</h4>${list(m.report[s]?.start)}<h4>Varamenn</h4>${list(m.report[s]?.subs)}</div>`;
+ $('#dh').innerHTML=`<button class="x" id="dx" aria-label="Loka">×</button><div style="color:#d6e0ff;font-size:14px">${esc(gLabel(m.group))}${c.lid?' · '+esc(c.lid)+'-lið':''} · ${esc(c.name||'')}<br>${esc(dayLabel(t))} ${ud(t).getUTCFullYear()} kl. ${esc(hm(m.when))} · ${esc(m.venue||'')}</div><h2>${esc(m.home.name)} ${esc(m.score||'–')} ${esc(m.away.name)}</h2>`;
+ $('#dbody').innerHTML=side('home')+side('away')+`<div class="legend"><span class="ev">${ICON.ball} mark</span><span class="ev">${ICON.boot} stoðsending</span><span class="sub in">▲ inn á</span><span class="sub out">▼ út af</span><span class="ev"><i class="card y"></i>gult</span><span class="ev"><i class="card r"></i>rautt</span><span>v = víti · sm = sjálfsmark</span></div>`+(m.matchId?`<div class="ext note"><a href="https://www.ksi.is/leikir-og-urslit/felagslid/leikur?id=${encodeURIComponent(m.matchId)}&banner-tab=report" target="_blank" rel="noopener">Leikskýrslan á ksi.is</a></div>`:'');
+ $('#dx').onclick=()=>$('#dlg').close();try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openReport(b.dataset.open)});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+
+function render(resetPaging=true){if(resetPaging){showUp=12;showRes=10}panels();lists();tables();topics()}
+async function load(){try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});D=await r.json();D.matches??={};D.comps??={};D.standings??={};
+  const u=D.updatedAt?new Date(D.updatedAt):null;$('#status').textContent=u&&!isNaN(u)?`Gögn síðast uppfærð ${u.getUTCDate()}. ${MON[u.getUTCMonth()]} kl. ${String(u.getUTCHours()).padStart(2,'0')}:${String(u.getUTCMinutes()).padStart(2,'0')}`:'';render()}
+ catch(e){$('#status').textContent='Ekki tókst að sækja gögn. Reyni aftur eftir smástund.'}}
+load();setInterval(load,10*60e3);
+}
+</script>
+</body>
+</html>

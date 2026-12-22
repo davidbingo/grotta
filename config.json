@@ -1,0 +1,11 @@
+{
+  "clubId": 2769,
+  "ourTeams": "Gr[óo]tta",
+  "categories": ["Fullorðnir", "U-20", "U-19", "U-16", "U-14", "U-12"],
+  "since": "2026-06-01",
+  "lineups": ["mfl", "2", "3"],
+  "ntfyPrefix": "grottaleikir-f8k2",
+  "morningHour": 7,
+  "maxReports": 60,
+  "maxTables": 40
+}
